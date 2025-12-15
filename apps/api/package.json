@@ -1,0 +1,29 @@
+{
+  "name": "@obsidian-rag/api",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint \"src/**/*.{ts,tsx}\""
+  },
+  "dependencies": {
+    "@fastify/cors": "^9.0.0",
+    "@obsidian-rag/shared": "workspace:*",
+    "better-sqlite3": "^11.7.0",
+    "dotenv": "^16.4.5",
+    "fastify": "^5.2.1",
+    "fast-glob": "^3.3.2",
+    "openai": "^4.80.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.10.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
+
