@@ -1,35 +1,35 @@
-# Obsidian RAG（本地知识库问答，SQLite + 向量检索）
+# Obsidian RAG (Local Knowledge Base Q&A, SQLite + Vector Search)
 
-本项目读取本地 Obsidian Vault（Markdown 文件夹），做**增量索引**（按 heading 分段 + chunk + embedding），并提供 Web UI 进行提问；回答会返回结构化 `sources`（文件路径 + 标题锚点 + chunk 摘要）。
+This project reads a local Obsidian Vault (a Markdown folder), performs **incremental indexing** (split by headings + chunking + embeddings), and provides a Web UI for Q&A. Answers return structured `sources` (file path + heading anchor + chunk snippet).
 
-## 目录结构
+## Repository Structure
 
-- `apps/api`：Fastify + TypeScript（索引/检索/问答 API，SQLite 存储）
-- `apps/web`：Vue3 + Vite + TailwindCSS（配置 vaultPath、索引、提问、展示引用）
-- `packages/shared`：共享类型与 Zod schema
-- `data`：运行时生成（`config.json`、`index.db`，已在 `.gitignore`）
-- `examples/vault`：最小示例 vault（方便立刻测试）
+- `apps/api`: Fastify + TypeScript (index/search/chat APIs, SQLite storage)
+- `apps/web`: Vue3 + Vite + TailwindCSS (configure vaultPath, index, ask questions, display citations)
+- `packages/shared`: shared types and Zod schemas
+- `data`: generated at runtime (`config.json`, `index.db`, already in `.gitignore`)
+- `examples/vault`: minimal example vault (to test immediately)
 
-## 快速开始
+## Quick Start
 
-### 1) 安装依赖
+### 1) Install dependencies
 
 ```bash
 pnpm i
 ```
 
-### 2) 配置环境变量（可选）
+### 2) Configure environment variables (optional)
 
-复制 `.env.example` 为 `.env`：
+Copy `.env.example` to `.env`:
 
 ```bash
 cp .env.example .env
 ```
 
-- 配置 `OPENAI_API_KEY` 后启用：OpenAI Embeddings + Chat Completion
-- 不配置 key 也可运行：使用本地 hash embedding + “无 LLM 模式”回答
+- With `OPENAI_API_KEY`: enables OpenAI Embeddings + Chat Completion
+- Without a key: still runnable using local hash embeddings + “no-LLM mode” answers
 
-### 3) 启动开发环境
+### 3) Start development
 
 ```bash
 pnpm dev
@@ -38,56 +38,55 @@ pnpm dev
 - Web: `http://127.0.0.1:5173`
 - API: `http://127.0.0.1:8787`
 
-## 使用说明
+## Usage
 
-1. 打开 Web 页面，填写 `Vault Path`（本地文件夹的**绝对路径**）
-2. 点击“开始索引”
-3. 在提问框输入问题并发送
+1. Open the Web page and fill in `Vault Path` (the **absolute path** to your local vault folder)
+2. Click “Start Indexing”
+3. Type your question and send
 
-### 立刻体验（示例 vault）
+### Try it now (example vault)
 
-把 `Vault Path` 设置为 `examples/vault` 的**绝对路径**，索引后提问：
+Set `Vault Path` to the **absolute path** of `examples/vault`, index it, then ask:
 
-- “RAG 的基本流程是什么？”
-- “无 LLM 模式会做什么？”
+- “What is the basic RAG workflow?”
+- “What does no-LLM mode do?”
 
-## API（后端）
+## API (Backend)
 
-> Web UI 已对接这些接口。
+> The Web UI is already integrated with these endpoints.
 
-- `POST /api/config`：`{ vaultPath: string }` 保存到 `data/config.json`
-- `POST /api/index`：触发扫描与增量索引
-- `POST /api/search`：`{ query: string, topK?: number }` 返回向量检索结果
-- `POST /api/chat`：`{ question: string, topK?: number }` 检索 + 组织上下文 +（可选）LLM 生成
+- `POST /api/config`: `{ vaultPath: string }` → saved to `data/config.json`
+- `POST /api/index`: trigger scan + incremental indexing
+- `POST /api/search`: `{ query: string, topK?: number }` → vector search results
+- `POST /api/chat`: `{ question: string, topK?: number }` → retrieve + build context + (optional) LLM generation
 
-## SQLite 表
+## SQLite Tables
 
 - `files(id, file_path, mtime, content_hash, updated_at)`
 - `chunks(id, file_id, heading, anchor, start_line, end_line, text)`
 - `embeddings(chunk_id, dim, vector)`
 
-DB 文件位置：`data/index.db`
+DB file location: `data/index.db`
 
-## 常见问题
+## FAQ
 
-### 1) 不配置 OPENAI_API_KEY 能用吗？
+### 1) Can I use it without OPENAI_API_KEY?
 
-能用：
+Yes:
 
-- 仍然会索引与检索（使用本地 hash embedding，MVP 级别可跑）
-- `/api/chat` 会返回“检索片段拼接摘要”，不会调用外部模型
+- Indexing and retrieval still work (using local hash embeddings; MVP-level but runnable)
+- `/api/chat` returns a “retrieved snippets + stitched summary” answer and will not call external models
 
-### 2) vaultPath 如何填写？
+### 2) How do I set vaultPath?
 
-建议填写 vault 文件夹**绝对路径**（例如 macOS：`/Users/xxx/Documents/MyVault`）。
+Use the **absolute path** of your vault folder (e.g., macOS: `/Users/xxx/Documents/MyVault`).
 
-### 3) 点击复制的 `obsidian://open` 不工作？
+### 3) Why doesn’t copying `obsidian://open` work?
 
-不同 Obsidian 安装/系统对 URL scheme 的支持可能不同；你也可以使用 `[[path#heading]]` 形式的引用（UI 中一键复制）。
+URL scheme support can vary by OS / Obsidian installation. You can also use the `[[path#heading]]` citation format (one-click copy in the UI).
 
-## 脚本
+## Scripts
 
-- `pnpm dev`：先 build `packages/shared`，再并行启动 `apps/api` + `apps/web`
-- `pnpm lint`：ESLint
-- `pnpm typecheck`：TypeScript 类型检查
-
+- `pnpm dev`: builds `packages/shared`, then starts `apps/api` + `apps/web` in parallel
+- `pnpm lint`: ESLint
+- `pnpm typecheck`: TypeScript type checking
